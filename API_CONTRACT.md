@@ -19,6 +19,7 @@ Errors: `{ "message": string, "code"?: string }` with the proper HTTP status (se
   - Reservation responses also carry the populated refs as `book { _id, title, author }`, `store { _id, name, address, phone, schedule }` and, for managers, `user { _id, name, email }`.
 - **Device** (collection `devices`): `_id, user_id (ref User), token (FCM registration token, unique, 1-4096 chars), platform ('android' | 'ios'), created_at, updated_at`
   - A token belongs to one user at a time; registering it from another account moves it to that account.
+- **Alert** (collection `alerts`, "Avisarme"): `_id, user_id (ref User), book_id (ref Book), created_at, updated_at`. Unique per `user_id + book_id`.
 - **AuditLog** (collection `audit_logs`): `_id, user_id, action ('create'|'update'|'delete'), entity ('book'|'store'|'offer'|'user'), entity_id, created_at`
 
 ## Public endpoints (no session)
@@ -74,6 +75,13 @@ Store-scoped routes use the middleware `require_store_access(store_id_getter, { 
 - `GET /api/favorites` -> `{ items: [ { _id, title, author, genre, publisher } ] }` (most recently saved first)
 - `PUT /api/favorites/:bookId` -> `{ book_ids }` (idempotent; 404 if the book does not exist; max 200 favorites)
 - `DELETE /api/favorites/:bookId` -> `{ book_ids }`
+
+## Alerts ("Avisarme"; reader or admin, `store_owner` gets 403)
+
+- `GET /api/alerts` -> `{ items: [ { _id, book_id, book { _id, title, author, genre, publisher }, created_at } ] }` most recent first (max 200)
+- `POST /api/alerts` body `{ book_id }` -> 201 `{ alert }`; 200 with the same alert when it already existed. 400 for an invalid `book_id` or when the reader already has 200 alerts; 404 if the book does not exist.
+- `DELETE /api/alerts/:bookId` -> 204 (also when there was no alert)
+- `GET /api/alerts/count?book_id=` -> `{ book_id, count }` readers waiting for that book. Role `admin` or `store_owner` (store panel).
 
 ## Push devices (any signed-in role; mobile app)
 

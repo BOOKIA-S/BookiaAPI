@@ -18,6 +18,7 @@ const PASSWORD_CHANGE_REQUIRED = 'PASSWORD_CHANGE_REQUIRED';
 const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_LENGTH = 200;
 const MAX_FAVORITES = 200;
+const MAX_ALERTS = 200;
 
 // Push notification devices (FCM registration tokens) of the mobile app.
 const DEVICE_PLATFORMS = Object.freeze({ ANDROID: 'android', IOS: 'ios' });
@@ -37,6 +38,7 @@ module.exports = {
   MIN_PASSWORD_LENGTH,
   MAX_PASSWORD_LENGTH,
   MAX_FAVORITES,
+  MAX_ALERTS,
   DEVICE_PLATFORMS,
   MAX_DEVICE_TOKEN_LENGTH,
   DEFAULT_PAGE_LIMIT,
