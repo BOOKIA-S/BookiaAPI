@@ -7,10 +7,16 @@ const { logAudit } = require('../utils/auditLogger');
 const { isValidObjectId, pickFields } = require('../utils/sanitize');
 const { parseStock, withAvailability } = require('../utils/offerView');
 const { AUDIT_ACTIONS, AUDIT_ENTITIES } = require('../config/constants');
+const { notifyRestock } = require('../utils/push');
 
 // `is_available` is derived from stock and therefore never accepted from the client.
 const OFFER_FIELDS = ['book_id', 'store_id', 'price', 'stock'];
 const UPDATE_OPTIONS = { returnDocument: 'after', runValidators: true };
+
+/** Tells the readers waiting for the book ("Avisarme") when the offer has copies. */
+function announceStock(offer) {
+  if (offer.stock > 0) void notifyRestock(offer.book_id, offer.store_id);
+}
 
 /** Ensures referenced book/store ids are well formed and exist. */
 async function assertReferencesExist(data) {
@@ -40,6 +46,7 @@ async function createOffer(req, res) {
   await assertReferencesExist(data);
   const offer = await Offer.create(data);
   await logAudit(req.user, AUDIT_ACTIONS.CREATE, AUDIT_ENTITIES.OFFER, offer._id);
+  announceStock(offer);
   res.status(201).json(withAvailability(offer));
 }
 
@@ -50,6 +57,7 @@ async function updateOffer(req, res) {
   const offer = await Offer.findByIdAndUpdate(req.params.id, data, UPDATE_OPTIONS);
   if (!offer) throw new HttpError(404, 'Offer not found');
   await logAudit(req.user, AUDIT_ACTIONS.UPDATE, AUDIT_ENTITIES.OFFER, offer._id);
+  announceStock(offer);
   res.json(withAvailability(offer));
 }
 
