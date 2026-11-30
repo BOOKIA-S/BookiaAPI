@@ -9,6 +9,9 @@ const MONGODB_URI = process.env.MONGODB_URI || '';
 const JWT_SECRET = process.env.JWT_SECRET || '';
 const JWT_EXPIRES_IN_SECONDS = Number(process.env.JWT_EXPIRES_IN_SECONDS) || 8 * 60 * 60;
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
+// Reverse proxies in front of the API (Caddy/Nginx in production = 1). 0 trusts none, so a
+// client cannot fake X-Forwarded-For to dodge the login rate limit when there is no proxy.
+const TRUST_PROXY = Math.max(Number(process.env.TRUST_PROXY) || 0, 0);
 const BCRYPT_SALT_ROUNDS = Math.max(Number(process.env.BCRYPT_SALT_ROUNDS) || 12, 10);
 
 /**
@@ -32,5 +35,6 @@ module.exports = {
   JWT_EXPIRES_IN_SECONDS,
   CLIENT_URL,
   BCRYPT_SALT_ROUNDS,
+  TRUST_PROXY,
   assertRequiredEnv,
 };
