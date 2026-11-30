@@ -90,6 +90,13 @@ The mobile app registers the phone's Firebase Cloud Messaging token after signin
 - `POST /api/devices` body `{ token, platform }` -> `{ device: { _id, token, platform, created_at, updated_at } }`. Idempotent upsert by `token`: registering the same token again only refreshes it, and a token stored for another account is reassigned to the signed-in user. 400 when `token` is missing, not a string or longer than 4096 characters, or `platform` is not `android` or `ios`.
 - `DELETE /api/devices/:token` -> 204. Removes the token only if it belongs to the signed-in user; it also answers 204 when the token is unknown or belongs to someone else. URL-encode the token (FCM tokens contain `:`).
 
+### Push notifications sent by the API
+
+Sent through FCM only when `FIREBASE_SERVICE_ACCOUNT` is set (otherwise skipped silently); a failed push never fails the request. Tokens FCM reports as dead are removed.
+
+- Reservation changed by the store or expired: to the reader, `data { type: "reservation", reservation_id, status }` for `confirmada`, `entregada`, `cancelada` and `vencida`.
+- A book gets copies again (offer created or updated with `stock > 0`, or a reservation cancelled/expired): to every reader with an alert for it, `data { type: "alert", book_id }`; those alerts are then removed.
+
 ## Reservations (signed-in users; no online payment, the reader pays in the store)
 
 - `POST /api/reservations` body `{ offer_id, quantity? (1-5, default 1) }` -> 201 Reservation with status `pendiente`. Role `reader` only (403 otherwise). 404 if the offer does not exist; 409 if the offer has fewer copies than `quantity`; 400 if the reader already has 10 active reservations.

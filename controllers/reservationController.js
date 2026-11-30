@@ -4,6 +4,7 @@ const Offer = require('../models/Offer');
 const { HttpError } = require('../utils/httpError');
 const { isValidObjectId, toNumber } = require('../utils/sanitize');
 const { ROLES } = require('../config/constants');
+const { notifyReservation, notifyRestock } = require('../utils/push');
 const {
   RESERVATION_STATUSES,
   ACTIVE_STATUSES,
@@ -53,7 +54,10 @@ async function transition(filter, fromStatuses, status) {
     { $set: { status } },
     { returnDocument: 'after' }
   );
-  if (reservation && RELEASING_STATUSES.includes(status)) await releaseStock(reservation);
+  if (reservation && RELEASING_STATUSES.includes(status)) {
+    await releaseStock(reservation);
+    void notifyRestock(reservation.book_id, reservation.store_id);
+  }
   return reservation;
 }
 
@@ -70,7 +74,10 @@ async function expireOverdue(filter = {}, now = new Date()) {
   let expired = 0;
   for (const { _id } of overdue) {
     const reservation = await transition({ _id }, ACTIVE_STATUSES, RESERVATION_STATUSES.EXPIRED);
-    if (reservation) expired += 1;
+    if (reservation) {
+      expired += 1;
+      void notifyReservation(reservation);
+    }
   }
   return expired;
 }
@@ -212,6 +219,7 @@ async function updateReservationStatus(req, res) {
     if (!(await Reservation.exists(filter))) throw new HttpError(404, 'Reservation not found');
     throw new HttpError(409, `Reservation cannot change to ${status} from its current status`);
   }
+  void notifyReservation(reservation);
   res.json(toView(reservation));
 }
 
