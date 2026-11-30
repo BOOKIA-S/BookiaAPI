@@ -1,0 +1,31 @@
+# Render Blueprint: the API as a free web service (render.com > New > Blueprint).
+# MongoDB lives in MongoDB Atlas (free cluster); paste its connection string in MONGODB_URI.
+services:
+  - type: web
+    name: bookia-api
+    runtime: node
+    plan: free
+    region: virginia
+    branch: main
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '22'
+      # Render puts one proxy in front of the API; without this every client shares one IP
+      # and the login rate limit blocks everybody at once.
+      - key: TRUST_PROXY
+        value: '1'
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      # Public URL of the web app (CORS origin), e.g. https://bookia-web.vercel.app
+      - key: CLIENT_URL
+        sync: false
+      # Optional: Firebase service account JSON for push notifications
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false
