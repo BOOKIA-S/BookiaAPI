@@ -9,6 +9,7 @@ const favoriteRoutes = require('./favoriteRoutes');
 const reservationRoutes = require('./reservationRoutes');
 const userRoutes = require('./userRoutes');
 const deviceRoutes = require('./deviceRoutes');
+const alertRoutes = require('./alertRoutes');
 
 const router = express.Router();
 
@@ -22,5 +23,6 @@ router.use('/favorites', favoriteRoutes);
 router.use('/reservations', reservationRoutes);
 router.use('/users', userRoutes);
 router.use('/devices', deviceRoutes);
+router.use('/alerts', alertRoutes);
 
 module.exports = router;
