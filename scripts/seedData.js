@@ -147,4 +147,21 @@ const OFFERS = [
   ['larousse', 'escolar', 339, 8],
 ];
 
-module.exports = { STORES, BOOKS, OFFERS };
+// Sample "Selección del librero" notes ([bookKey, storeKey, note]) for the fictional stores
+// above, so the home page section has something to show in demos.
+const PICKS = [
+  [
+    'aura',
+    'azalea',
+    'Se lee en una tarde y no se olvida. Buena puerta de entrada a Carlos Fuentes.',
+  ],
+  ['batallas', 'azalea', 'La Colonia Roma de los 40 contada por un niño. Siempre la recomendamos.'],
+  ['odisea', 'escolar', 'La que más nos piden en secundaria. Alcanza para todo el grupo.'],
+  [
+    'principito',
+    'necaxa',
+    'Para regalar a cualquier edad. Tenemos la edición con ilustraciones a color.',
+  ],
+];
+
+module.exports = { STORES, BOOKS, OFFERS, PICKS };

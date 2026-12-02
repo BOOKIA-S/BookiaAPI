@@ -9,7 +9,7 @@ const Store = require('../models/Store');
 const Offer = require('../models/Offer');
 const User = require('../models/User');
 const AuditLog = require('../models/AuditLog');
-const { STORES, BOOKS, OFFERS } = require('./seedData');
+const { STORES, BOOKS, OFFERS, PICKS } = require('./seedData');
 
 const MIN_ADMIN_PASSWORD_LENGTH = 8;
 
@@ -39,11 +39,13 @@ async function seedCatalog() {
   const storeIdByKey = new Map(STORES.map((store, index) => [store.key, storeDocs[index]._id]));
   const bookIdByKey = new Map(BOOKS.map((book, index) => [book.key, bookDocs[index]._id]));
 
+  const notes = new Map(PICKS.map(([bookKey, storeKey, note]) => [`${bookKey}|${storeKey}`, note]));
   const offers = OFFERS.map(([bookKey, storeKey, price, stock]) => ({
     book_id: bookIdByKey.get(bookKey),
     store_id: storeIdByKey.get(storeKey),
     price,
     stock,
+    featured_note: notes.get(`${bookKey}|${storeKey}`) ?? '',
   }));
   await Offer.insertMany(offers);
 

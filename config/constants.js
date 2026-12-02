@@ -24,6 +24,9 @@ const MAX_ALERTS = 200;
 const DEVICE_PLATFORMS = Object.freeze({ ANDROID: 'android', IOS: 'ios' });
 const MAX_DEVICE_TOKEN_LENGTH = 4096;
 
+// Books a store can feature at once in "Selección del librero".
+const MAX_FEATURED_PER_STORE = 5;
+
 const DEFAULT_PAGE_LIMIT = 20;
 const MAX_PAGE_LIMIT = 100;
 const DEFAULT_AUDIT_LIMIT = 50;
@@ -38,6 +41,7 @@ module.exports = {
   MIN_PASSWORD_LENGTH,
   MAX_PASSWORD_LENGTH,
   MAX_FAVORITES,
+  MAX_FEATURED_PER_STORE,
   MAX_ALERTS,
   DEVICE_PLATFORMS,
   MAX_DEVICE_TOKEN_LENGTH,

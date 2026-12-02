@@ -98,7 +98,7 @@ async function listBooks(req, res) {
   const [total, books] = await Promise.all([
     Book.countDocuments(bookFilter),
     Book.find(bookFilter)
-      .sort({ title: 1 })
+      .sort(req.query.sort === 'newest' ? { created_at: -1, _id: -1 } : { title: 1 })
       .skip((page - 1) * limit)
       .limit(limit)
       .lean(),

@@ -7,7 +7,8 @@ Errors: `{ "message": string, "code"?: string }` with the proper HTTP status (se
 
 - **Store**: `_id, name (required), address (required), phone, schedule, maps_url (http/https URL), lat (-90..90, null if unknown), lng (-180..180, null if unknown), created_at, updated_at`
 - **Book**: `_id, title (required), author (required), genre, publisher, edition, isbn (10-17 digits, dashes or X), created_at, updated_at`
-- **Offer**: `_id, book_id (ref Book), store_id (ref Store), price (Number >= 0), stock (integer >= 0, copies in the store), created_at, updated_at`
+- **Offer**: `_id, book_id (ref Book), store_id (ref Store), price (Number >= 0), stock (integer >= 0, copies in the store), featured_note (string, max 280, default ''), created_at, updated_at`
+  - A non-empty `featured_note` puts the offer in the store's "Selección del librero". A store can feature at most 5 offers at once.
   - Unique per `book_id + store_id`: a store has at most one offer for each book.
   - Every offer returned by the API also carries a derived `is_available` (= `stock > 0`). It is read-only, never stored and ignored if sent.
 - **User**: `_id, email (unique), name, password_hash (never returned), role ('admin' | 'reader' | 'store_owner'), store_id (ref Store), favorite_book_ids (ref Book[])`
@@ -25,13 +26,15 @@ Errors: `{ "message": string, "code"?: string }` with the proper HTTP status (se
 ## Public endpoints (no session)
 
 - `GET /api/health` -> `{ status: "ok" }`
-- `GET /api/books?q=&isbn=&genre=&publisher=&store_id=&min_price=&max_price=&page=1&limit=20`
+- `GET /api/books?q=&isbn=&genre=&publisher=&store_id=&min_price=&max_price=&sort=&page=1&limit=20`
   -> `{ items: [ { ...Book, offers: [ { _id, price, stock, is_available, store: { _id, name } } ], min_price, total_stock } ], total, page, limit }`
   - `q` searches title, author and ISBN (case-insensitive). `genre` and `publisher` are exact matches.
   - `isbn` is an exact ISBN lookup (for a scanned barcode): dashes and spaces are ignored, the ISBN-10 and ISBN-13 forms of the same book both match, and a malformed ISBN or wrong check digit returns 400 `Invalid isbn`. It can be combined with the other filters.
   - `store_id`, `min_price` and `max_price` filter offers; books without a matching offer are excluded when any of them is given.
-  - `limit` max 100. Items sorted by title; offers sorted by price.
+  - `limit` max 100. Items sorted by title, or newest first with `sort=newest` ("Recién llegados"); offers sorted by price.
 - `GET /api/books/filters` -> `{ genres: string[], publishers: string[] }`
+- `GET /api/books/picks?limit=12` -> `{ items: [ { _id, note, price, stock, is_available, store: { _id, name }, book: Book } ] }`: "Selección del librero". In-stock offers with a `featured_note`, most recently updated first (`limit` max 20).
+- `GET /api/books/top?days=30&limit=10` -> `{ items: [ { ...Book, offers, min_price, total_stock, reserved_count } ], days }`: "Lo más apartado". Books with the most copies reserved in the last `days` days (max 365), cancelled reservations excluded, most reserved first (`limit` max 20). Only counts are exposed, never who reserved.
 - `GET /api/books/:id` -> `{ ...Book, offers: [ { _id, price, stock, is_available, store: Store } ], total_stock }`
 - `GET /api/stores` -> `Store[]` (sorted by name)
 - `GET /api/stores/near?lat=&lng=&radius_km=5` -> `[ { ...Store, distance_km } ]`: stores with coordinates within `radius_km` (default 5, max 50) of the point, nearest first; `distance_km` is the straight-line distance rounded to 2 decimals. 400 when `lat`/`lng` are missing or out of range, or `radius_km` is not a positive number. Stores without `lat`/`lng` are never listed.
@@ -111,8 +114,8 @@ Reservation desk (role `admin`, or `store_owner` limited to their own `store_id`
 ## Store management (role `admin`, or `store_owner` on its own store; every write creates an `audit_logs` entry)
 
 - `PUT /api/stores/:id` body any of `{ name, address, phone, schedule, maps_url, lat, lng }` -> Store; a store owner gets 403 for any other store
-- `POST /api/offers` body `{ book_id, store_id, price, stock }` -> 201 Offer (with `is_available`); 400 if the book or store does not exist; 409 if that store already has an offer for the book; a store owner gets 403 unless `store_id` is its store
-- `PUT /api/offers/:id` (any of `price`, `stock`, `book_id`, `store_id`) -> Offer; `DELETE /api/offers/:id` -> 204. A store owner gets 403 when the offer belongs to another store (or does not exist), and when `store_id` would move it to another store
+- `POST /api/offers` body `{ book_id, store_id, price, stock, featured_note? }` -> 201 Offer (with `is_available`); 400 if the book or store does not exist; 409 if that store already has an offer for the book; a store owner gets 403 unless `store_id` is its store
+- `PUT /api/offers/:id` (any of `price`, `stock`, `book_id`, `store_id`, `featured_note`) -> Offer; 409 when a sixth offer of the same store would get a `featured_note` (send `''` or `null` to remove it); `DELETE /api/offers/:id` -> 204. A store owner gets 403 when the offer belongs to another store (or does not exist), and when `store_id` would move it to another store
 
 ## Admin endpoints (role `admin` only; every write creates an `audit_logs` entry)
 
