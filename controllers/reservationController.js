@@ -15,7 +15,7 @@ const {
   expiryFrom,
 } = require('../utils/reservationRules');
 
-const POPULATE_BOOK = { path: 'book_id', select: 'title author' };
+const POPULATE_BOOK = { path: 'book_id', select: 'title author cover_url' };
 const POPULATE_STORE = { path: 'store_id', select: 'name address phone schedule' };
 const POPULATE_USER = { path: 'user_id', select: 'name email' };
 const MAX_LISTED = 200;

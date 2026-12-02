@@ -53,7 +53,7 @@ async function getStore(req, res) {
   const store = await Store.findById(req.params.id).lean();
   if (!store) throw new HttpError(404, 'Store not found');
   const offers = await Offer.find({ store_id: store._id })
-    .populate('book_id', 'title author')
+    .populate('book_id', 'title author cover_url')
     .lean();
   const storeOffers = offers
     .map((offer) => {

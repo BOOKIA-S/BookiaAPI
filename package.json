@@ -7,6 +7,7 @@
     "dev": "node --watch server.js",
     "start": "node server.js",
     "seed": "node scripts/seed.js",
+    "covers": "node scripts/resolveCovers.js",
     "test": "jest --coverage",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",

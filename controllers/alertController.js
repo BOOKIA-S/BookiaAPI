@@ -5,7 +5,7 @@ const { HttpError } = require('../utils/httpError');
 const { isValidObjectId } = require('../utils/sanitize');
 const { MAX_ALERTS } = require('../config/constants');
 
-const BOOK_SUMMARY = { path: 'book_id', select: 'title author genre publisher' };
+const BOOK_SUMMARY = { path: 'book_id', select: 'title author genre publisher cover_url' };
 
 /** Moves the populated book to `book` and keeps `book_id` as a plain id. */
 function toView(alert) {
