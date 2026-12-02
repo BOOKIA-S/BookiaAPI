@@ -338,3 +338,25 @@ describe('updateReservationStatus', () => {
     ).rejects.toMatchObject({ status: 409 });
   });
 });
+
+describe('cancelActiveForUser', () => {
+  it('cancels every active reservation of the user and returns their stock', async () => {
+    Reservation.find.mockReturnValue(mockQuery([{ _id: ID_B }, { _id: ID_C }]));
+    Reservation.findOneAndUpdate
+      .mockResolvedValueOnce({ _id: ID_B, offer_id: ID_C, quantity: 2 })
+      .mockResolvedValueOnce(null); // finished meanwhile
+    const cancelled = await controller.cancelActiveForUser(ID_A);
+
+    expect(cancelled).toBe(1);
+    expect(Reservation.find).toHaveBeenCalledWith(
+      { user_id: ID_A, status: { $in: ['pendiente', 'confirmada'] } },
+      '_id'
+    );
+    expect(Reservation.findOneAndUpdate).toHaveBeenCalledWith(
+      { _id: ID_B, status: { $in: ['pendiente', 'confirmada'] } },
+      { $set: { status: 'cancelada' } },
+      expect.any(Object)
+    );
+    expect(Offer.updateOne).toHaveBeenCalledWith({ _id: ID_C }, { $inc: { stock: 2 } });
+  });
+});

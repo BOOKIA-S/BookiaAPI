@@ -53,6 +53,7 @@ The JWT travels only in the cookie `token` (httpOnly, `secure` in production, `s
 - `POST /api/auth/logout` -> 204, clears cookie
 - `GET /api/auth/me` -> `{ user }` or 401 (also answers while a password change is pending)
 - `PATCH /api/auth/me` body `{ name (1-80 chars) }` -> `{ user }` with the new name; 400 if the name is empty; 401 without a session. Email, role and password cannot be changed here.
+- `DELETE /api/auth/me` body `{ password }` -> 204 and clears the session cookie. Lets a **reader** delete their own account (ARCO cancellation right): their active reservations are cancelled first, so the copies go back to stock, then their reservations, stock alerts, push devices and the account itself are deleted. 400 `Password is required` / `Password is incorrect`; 401 without a session; 403 for admin and store owner accounts (an administrator removes those). Shares the login rate limit.
 - `PATCH /api/auth/password` body `{ current_password, new_password (8-200 chars) }` -> `{ user }` with `must_change_password: false`; 400 when a field is missing, the new password is too short, equals the current one, or the current password is incorrect (`"Current password is incorrect"`); 401 without a session. Any signed-in role may use it.
 
 `user` is `{ _id, email, name, role, store_id, must_change_password, created_at }` (`store_id` is `null` unless the role is `store_owner`).
