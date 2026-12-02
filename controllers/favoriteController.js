@@ -4,7 +4,7 @@ const Book = require('../models/Book');
 const { HttpError } = require('../utils/httpError');
 const { MAX_FAVORITES } = require('../config/constants');
 
-const BOOK_SUMMARY_FIELDS = 'title author genre publisher';
+const BOOK_SUMMARY_FIELDS = 'title author genre publisher cover_url';
 
 async function loadFavoriteIds(userId) {
   const user = await User.findById(userId, 'favorite_book_ids').lean();

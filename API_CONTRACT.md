@@ -6,7 +6,7 @@ Errors: `{ "message": string, "code"?: string }` with the proper HTTP status (se
 ## Models
 
 - **Store**: `_id, name (required), address (required), phone, schedule, maps_url (http/https URL), lat (-90..90, null if unknown), lng (-180..180, null if unknown), created_at, updated_at`
-- **Book**: `_id, title (required), author (required), genre, publisher, edition, isbn (10-17 digits, dashes or X), created_at, updated_at`
+- **Book**: `_id, title (required), author (required), genre, publisher, edition, isbn (10-17 digits, dashes or X), cover_url (https image URL or empty), created_at, updated_at`. `cover_url` is a real cover (seed books use Open Library); when it is empty the web draws a CSS cover. Run `npm run covers` from a machine with internet access to fill the empty ones (see `scripts/resolveCovers.js`). Book summaries in favorites, alerts, reservations and store detail include `cover_url` too.
 - **Offer**: `_id, book_id (ref Book), store_id (ref Store), price (Number >= 0), stock (integer >= 0, copies in the store), featured_note (string, max 280, default ''), created_at, updated_at`
   - A non-empty `featured_note` puts the offer in the store's "Selección del librero". A store can feature at most 5 offers at once.
   - Unique per `book_id + store_id`: a store has at most one offer for each book.
@@ -120,7 +120,7 @@ Reservation desk (role `admin`, or `store_owner` limited to their own `store_id`
 
 ## Admin endpoints (role `admin` only; every write creates an `audit_logs` entry)
 
-- `POST /api/books` body `{ title, author, genre?, publisher?, edition?, isbn?, initial_offer? }` -> 201 Book
+- `POST /api/books` body `{ title, author, genre?, publisher?, edition?, isbn?, cover_url?, initial_offer? }` -> 201 Book
   - Optional `initial_offer: { store_id, price (> 0), stock (integer >= 0) }`: the book and its first offer are created together (the book is removed again if the offer fails) and the response includes `offers: [offer]`.
 - `PUT /api/books/:id` (any Book field) -> Book; `DELETE /api/books/:id` -> 204 (also deletes its offers)
 - `POST /api/stores` body `{ name, address, phone?, schedule?, maps_url?, lat?, lng? }` -> 201 Store

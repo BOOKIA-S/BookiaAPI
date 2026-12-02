@@ -26,7 +26,7 @@ const {
   MAX_PAGE_LIMIT,
 } = require('../config/constants');
 
-const BOOK_FIELDS = ['title', 'author', 'genre', 'publisher', 'edition', 'isbn'];
+const BOOK_FIELDS = ['title', 'author', 'genre', 'publisher', 'edition', 'isbn', 'cover_url'];
 const MAX_PAGE = 10000;
 const UPDATE_OPTIONS = { returnDocument: 'after', runValidators: true };
 

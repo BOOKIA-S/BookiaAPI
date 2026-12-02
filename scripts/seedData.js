@@ -42,8 +42,36 @@ const STORES = [
   ),
 ];
 
+// Open Library cover ids, picked by hand (Spanish editions where one exists).
+// Refresh or extend with `npm run covers` (scripts/resolveCovers.js).
+const COVER_IDS = {
+  cien: 4918600,
+  paramo: 15154618,
+  llano: 14784545,
+  laberinto: 8065394,
+  aura: 4480453,
+  batallas: 4924277,
+  balun: 1053897,
+  espiritus: 15117595,
+  ficciones: 10832290,
+  rayuela: 1047466,
+  chocolate: 12334276,
+  quijote: 14428305,
+  odisea: 5254217,
+  principito: 13499066,
+  matilda: 12889769,
+  potter: 14171624,
+  anafrank: 7991290,
+  algebra: 2295929,
+  aritmetica: 5265345,
+  larousse: 6895076,
+};
+
+const coverUrlFor = (key) =>
+  COVER_IDS[key] ? `https://covers.openlibrary.org/b/id/${COVER_IDS[key]}-L.jpg` : '';
+
 function buildBook(key, title, author, genre, publisher, edition = '') {
-  return { key, title, author, genre, publisher, edition, isbn: '' };
+  return { key, title, author, genre, publisher, edition, isbn: '', cover_url: coverUrlFor(key) };
 }
 
 const BOOKS = [

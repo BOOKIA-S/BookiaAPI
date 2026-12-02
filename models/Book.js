@@ -1,6 +1,8 @@
 const mongoose = require('mongoose');
 
 const ISBN_PATTERN = /^[0-9Xx-]{10,17}$/;
+// Only https image URLs, so a cover can never inject a script or mixed content.
+const COVER_URL_PATTERN = /^https:\/\/[^\s"'<>]+$/;
 
 const bookSchema = new mongoose.Schema(
   {
@@ -16,6 +18,17 @@ const bookSchema = new mongoose.Schema(
       validate: {
         validator: (value) => value === '' || ISBN_PATTERN.test(value),
         message: 'isbn must contain 10 to 17 digits, dashes or X',
+      },
+    },
+    // Real cover image (usually covers.openlibrary.org). Empty: the web draws a CSS cover.
+    cover_url: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: 500,
+      validate: {
+        validator: (value) => value === '' || COVER_URL_PATTERN.test(value),
+        message: 'cover_url must be an https URL',
       },
     },
   },
