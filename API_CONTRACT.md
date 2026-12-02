@@ -38,7 +38,7 @@ Errors: `{ "message": string, "code"?: string }` with the proper HTTP status (se
 - `GET /api/books/:id` -> `{ ...Book, offers: [ { _id, price, stock, is_available, store: Store } ], total_stock }`
 - `GET /api/stores` -> `Store[]` (sorted by name)
 - `GET /api/stores/near?lat=&lng=&radius_km=5` -> `[ { ...Store, distance_km } ]`: stores with coordinates within `radius_km` (default 5, max 50) of the point, nearest first; `distance_km` is the straight-line distance rounded to 2 decimals. 400 when `lat`/`lng` are missing or out of range, or `radius_km` is not a positive number. Stores without `lat`/`lng` are never listed.
-- `GET /api/stores/:id` -> `{ ...Store, offers: [ { _id, price, stock, is_available, book: { _id, title, author } } ] }`
+- `GET /api/stores/:id` -> `{ ...Store, offers: [ { _id, price, stock, is_available, featured_note, book: { _id, title, author } } ] }`
 
 `min_price` is the lowest price among offers with `stock > 0` (null if none). `total_stock` is the sum of `stock` over the returned offers.
 
