@@ -3,6 +3,10 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const Reservation = require('../models/Reservation');
+const Alert = require('../models/Alert');
+const Device = require('../models/Device');
+const { cancelActiveForUser } = require('./reservationController');
 const { HttpError } = require('../utils/httpError');
 const { toCleanString } = require('../utils/sanitize');
 const {
@@ -183,4 +187,37 @@ async function changePassword(req, res) {
   res.json({ user: toPublicUser(user) });
 }
 
-module.exports = { register, login, logout, me, updateMe, changePassword };
+/**
+ * DELETE /api/auth/me body { password } (requireAuth runs first): a reader deletes their own
+ * account (ARCO cancellation). Active reservations are cancelled so the copies go back to
+ * stock, then the reader's reservations, stock alerts, push devices and account are deleted.
+ * Admin and store owner accounts are removed by an administrator instead (403).
+ */
+async function deleteMe(req, res) {
+  if (req.user.role !== ROLES.READER) {
+    throw new HttpError(403, 'Staff accounts are removed by an administrator');
+  }
+  const password = req.body?.password;
+  if (typeof password !== 'string' || !password || password.length > MAX_PASSWORD_LENGTH) {
+    throw new HttpError(400, 'Password is required');
+  }
+
+  const user = await User.findById(req.user._id).select('+password_hash');
+  if (!user) throw new HttpError(401, 'Invalid or expired session');
+  if (!(await bcrypt.compare(password, user.password_hash))) {
+    throw new HttpError(400, 'Password is incorrect');
+  }
+
+  const filter = { user_id: user._id };
+  await cancelActiveForUser(user._id);
+  await Promise.all([
+    Reservation.deleteMany(filter),
+    Alert.deleteMany(filter),
+    Device.deleteMany(filter),
+  ]);
+  await User.deleteOne({ _id: user._id });
+  res.clearCookie(AUTH_COOKIE_NAME, cookieOptions());
+  res.status(204).end();
+}
+
+module.exports = { register, login, logout, me, updateMe, changePassword, deleteMe };

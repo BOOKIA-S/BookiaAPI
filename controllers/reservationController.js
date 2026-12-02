@@ -223,6 +223,23 @@ async function updateReservationStatus(req, res) {
   res.json(toView(reservation));
 }
 
+/**
+ * Cancels every active reservation of a user and gives the copies back to stock.
+ * Used when the user deletes their account. @returns {Promise<number>} how many were cancelled.
+ */
+async function cancelActiveForUser(userId) {
+  const active = await Reservation.find(
+    { user_id: userId, status: { $in: ACTIVE_STATUSES } },
+    '_id'
+  ).lean();
+  let cancelled = 0;
+  for (const { _id } of active) {
+    const reservation = await transition({ _id }, ACTIVE_STATUSES, RESERVATION_STATUSES.CANCELLED);
+    if (reservation) cancelled += 1;
+  }
+  return cancelled;
+}
+
 module.exports = {
   createReservation,
   listMyReservations,
@@ -230,4 +247,5 @@ module.exports = {
   listManagedReservations,
   updateReservationStatus,
   expireOverdue,
+  cancelActiveForUser,
 };

@@ -20,6 +20,7 @@ router.post('/login', loginLimiter, authController.login);
 router.post('/logout', authController.logout);
 router.get('/me', requireSession, authController.me);
 router.patch('/me', requireAuth, authController.updateMe);
+router.delete('/me', loginLimiter, requireAuth, authController.deleteMe);
 router.patch('/password', loginLimiter, requireSession, authController.changePassword);
 
 module.exports = router;

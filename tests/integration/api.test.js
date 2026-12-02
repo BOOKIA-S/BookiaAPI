@@ -205,6 +205,16 @@ describe('auth flow', () => {
     expect(badHeader.status).toBe(401);
   });
 
+  it('DELETE /api/auth/me needs a session and is closed to the admin', async () => {
+    const anonymous = await request(app).delete('/api/auth/me').send({ password: 'x' });
+    expect(anonymous.status).toBe(401);
+    const admin = await request(app)
+      .delete('/api/auth/me')
+      .set('Authorization', `Bearer ${jwt.sign({ sub: ID_A }, process.env.JWT_SECRET)}`)
+      .send({ password: 'x' });
+    expect(admin.status).toBe(403);
+  });
+
   it('registers a mobile reader and returns its Bearer token', async () => {
     User.exists.mockResolvedValue(null);
     User.create.mockImplementation(async (doc) => ({ _id: ID_B, ...doc }));
