@@ -79,7 +79,13 @@ it('returns a store with offers sorted by book title', async () => {
   Store.findById.mockReturnValue(mockQuery(store));
   Offer.find.mockReturnValue(
     mockQuery([
-      { _id: 'o1', price: 10, stock: 5, book_id: { _id: 'b1', title: 'Rayuela' } },
+      {
+        _id: 'o1',
+        price: 10,
+        stock: 5,
+        featured_note: 'Imprescindible',
+        book_id: { _id: 'b1', title: 'Rayuela' },
+      },
       { _id: 'o2', price: 20, stock: 0, book_id: null },
       { _id: 'o3', price: 30, stock: 1, book_id: { _id: 'b2', title: 'Aura' } },
     ])
@@ -94,9 +100,14 @@ it('returns a store with offers sorted by book title', async () => {
     price: 20,
     stock: 0,
     is_available: false,
+    featured_note: '',
     book: null,
   });
-  expect(body.offers[2]).toMatchObject({ stock: 5, is_available: true });
+  expect(body.offers[2]).toMatchObject({
+    stock: 5,
+    is_available: true,
+    featured_note: 'Imprescindible',
+  });
 });
 
 it('returns 404 for a missing store', async () => {

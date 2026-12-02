@@ -27,6 +27,13 @@ const offerSchema = new mongoose.Schema(
       max: [100000, 'stock is too large'],
       validate: { validator: Number.isInteger, message: 'stock must be an integer' },
     },
+    // "Selección del librero": a short note written by the store. Non-empty = featured.
+    featured_note: {
+      type: String,
+      trim: true,
+      maxlength: [280, 'featured_note must be at most 280 characters'],
+      default: '',
+    },
   },
   { timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' }, versionKey: false }
 );
@@ -36,5 +43,7 @@ offerSchema.index({ store_id: 1, price: 1 });
 offerSchema.index({ price: 1 });
 // Supports "in stock" lookups per book (e.g. stock > 0 with the cheapest price first).
 offerSchema.index({ book_id: 1, stock: 1, price: 1 });
+// Featured picks, newest first.
+offerSchema.index({ featured_note: 1, updated_at: -1 });
 
 module.exports = mongoose.model('Offer', offerSchema);

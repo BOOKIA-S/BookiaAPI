@@ -58,7 +58,14 @@ async function getStore(req, res) {
   const storeOffers = offers
     .map((offer) => {
       const { _id, price, stock, is_available } = withAvailability(offer);
-      return { _id, price, stock, is_available, book: offer.book_id };
+      return {
+        _id,
+        price,
+        stock,
+        is_available,
+        featured_note: offer.featured_note ?? '',
+        book: offer.book_id,
+      };
     })
     .sort((a, b) => (a.book?.title || '').localeCompare(b.book?.title || '', 'es'));
   res.json({ ...store, offers: storeOffers });

@@ -319,3 +319,15 @@ describe('admin writes', () => {
     expect(Offer.deleteMany).not.toHaveBeenCalled();
   });
 });
+
+describe('listBooks sort', () => {
+  it('sorts by newest first with sort=newest and by title otherwise', async () => {
+    Book.countDocuments.mockResolvedValue(0);
+    const query = mockQuery([]);
+    Book.find.mockReturnValue(query);
+    await controller.listBooks(mockRequest({ query: { sort: 'newest' } }), mockResponse());
+    expect(query.sort).toHaveBeenLastCalledWith({ created_at: -1, _id: -1 });
+    await controller.listBooks(mockRequest({ query: { sort: '$where' } }), mockResponse());
+    expect(query.sort).toHaveBeenLastCalledWith({ title: 1 });
+  });
+});
