@@ -12,6 +12,38 @@ function escapeRegex(value) {
   return String(value).replace(REGEX_SPECIAL_CHARS, '\\$&');
 }
 
+// Every Spanish/Latin accented form of each base letter, so "garcia" finds "García" and
+// "García" finds "Garcia" too (people type without accents on the phone).
+const ACCENT_CLASSES = {
+  a: 'aáàäâã',
+  e: 'eéèëê',
+  i: 'iíìïî',
+  o: 'oóòöôõ',
+  u: 'uúùüû',
+  n: 'nñ',
+  c: 'cç',
+};
+const ACCENT_LETTERS = new RegExp(`[${Object.keys(ACCENT_CLASSES).join('')}]`, 'g');
+
+/** Removes accents and the tilde of ñ ("Rayuéla" -> "Rayuela", "Muñoz" -> "Munoz"). */
+function stripAccents(value) {
+  return String(value)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+/**
+ * Case- and accent-insensitive regex that matches `value` literally anywhere in a string.
+ * Accents are stripped first and each base letter becomes a class of its accented forms.
+ */
+function accentInsensitiveRegex(value) {
+  const pattern = escapeRegex(stripAccents(value).toLowerCase()).replace(
+    ACCENT_LETTERS,
+    (letter) => `[${ACCENT_CLASSES[letter]}]`
+  );
+  return new RegExp(pattern, 'i');
+}
+
 /** Returns a trimmed, length-capped string, or undefined for non-strings/empty strings. */
 function toCleanString(value, maxLength = 200) {
   if (typeof value !== 'string') return undefined;
@@ -61,6 +93,8 @@ function stripOperators(value) {
 module.exports = {
   isValidObjectId,
   escapeRegex,
+  stripAccents,
+  accentInsensitiveRegex,
   toCleanString,
   toNumber,
   toPositiveInt,

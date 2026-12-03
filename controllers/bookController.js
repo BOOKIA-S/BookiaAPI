@@ -12,7 +12,7 @@ const {
 const { logAudit } = require('../utils/auditLogger');
 const { isbnStoredPattern, isbnVariants, isValidIsbn, normalizeIsbn } = require('../utils/isbn');
 const {
-  escapeRegex,
+  accentInsensitiveRegex,
   isValidObjectId,
   pickFields,
   toCleanString,
@@ -56,7 +56,7 @@ function buildBookFilter(query) {
   const filter = {};
   const search = toCleanString(query.q, 100);
   if (search) {
-    const pattern = new RegExp(escapeRegex(search), 'i');
+    const pattern = accentInsensitiveRegex(search);
     filter.$or = [{ title: pattern }, { author: pattern }, { isbn: pattern }];
   }
   const isbnParam = toCleanString(query.isbn, 40);
