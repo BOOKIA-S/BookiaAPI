@@ -137,6 +137,13 @@ describe('validation middlewares', () => {
 describe('sanitize utils', () => {
   it('parses and cleans values', () => {
     expect(sanitize.escapeRegex('a+b*')).toBe('a\\+b\\*');
+    expect(sanitize.stripAccents('Rayuéla Muñoz')).toBe('Rayuela Munoz');
+    const garcia = sanitize.accentInsensitiveRegex('garcia');
+    expect(garcia.test('Gabriel García Márquez')).toBe(true);
+    expect(sanitize.accentInsensitiveRegex('aritmetica').test('Aritmética')).toBe(true);
+    expect(sanitize.accentInsensitiveRegex('GARCÍA').test('Garcia')).toBe(true);
+    expect(sanitize.accentInsensitiveRegex('pena').test('Peña')).toBe(true);
+    expect(sanitize.accentInsensitiveRegex('a.b').test('axb')).toBe(false);
     expect(sanitize.toCleanString('  hi  ')).toBe('hi');
     expect(sanitize.toCleanString('   ')).toBeUndefined();
     expect(sanitize.toCleanString(5)).toBeUndefined();

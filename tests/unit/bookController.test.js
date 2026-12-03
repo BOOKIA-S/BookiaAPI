@@ -112,7 +112,7 @@ describe('listBooks', () => {
     const offerFilter = Offer.distinct.mock.calls[0][1];
     expect(offerFilter).toEqual({ store_id: ID_B, price: { $gte: 50, $lte: 100 } });
     const bookFilter = Book.find.mock.calls[0][0];
-    expect(bookFilter.$or[0].title.source).toBe('a\\.b\\(');
+    expect(bookFilter.$or[0].title.source).toBe('[aáàäâã]\\.b\\(');
     expect(bookFilter.genre).toBe('Novela');
     expect(bookFilter.publisher).toBe('RM');
     expect(bookFilter._id).toEqual({ $in: [ID_A] });
