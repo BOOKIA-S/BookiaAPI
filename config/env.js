@@ -13,6 +13,9 @@ const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 // client cannot fake X-Forwarded-For to dodge the login rate limit when there is no proxy.
 const TRUST_PROXY = Math.max(Number(process.env.TRUST_PROXY) || 0, 0);
 const BCRYPT_SALT_ROUNDS = Math.max(Number(process.env.BCRYPT_SALT_ROUNDS) || 12, 10);
+// Page of the web app that opens from the password reset email (the token goes in ?token=).
+const PASSWORD_RESET_URL =
+  process.env.PASSWORD_RESET_URL || `${CLIENT_URL.replace(/\/+$/, '')}/restablecer-contrasena`;
 
 /**
  * Throws if any of the given environment variables is missing or empty.
@@ -36,5 +39,6 @@ module.exports = {
   CLIENT_URL,
   BCRYPT_SALT_ROUNDS,
   TRUST_PROXY,
+  PASSWORD_RESET_URL,
   assertRequiredEnv,
 };

@@ -29,3 +29,9 @@ services:
       # Optional: Firebase service account JSON for push notifications
       - key: FIREBASE_SERVICE_ACCOUNT
         sync: false
+      # "Olvidé mi contraseña" emails. Render free blocks SMTP ports, so use the Brevo HTTP API
+      # here (or SMTP_HOST/SMTP_PORT/SMTP_USER/SMTP_PASS on a paid instance).
+      - key: EMAIL_FROM
+        value: BOOKIA <contacto.bookia@gmail.com>
+      - key: BREVO_API_KEY
+        sync: false

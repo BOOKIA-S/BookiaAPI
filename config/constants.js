@@ -18,6 +18,11 @@ const PASSWORD_CHANGE_REQUIRED = 'PASSWORD_CHANGE_REQUIRED';
 const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_LENGTH = 200;
 const MAX_FAVORITES = 200;
+
+// "Olvidé mi contraseña": the emailed link works once and only for this long.
+const PASSWORD_RESET_TTL_MS = 30 * 60 * 1000;
+// A new link for the same account is not emailed again within this time (mailbox flooding).
+const PASSWORD_RESET_COOLDOWN_MS = 60 * 1000;
 const MAX_ALERTS = 200;
 
 // Push notification devices (FCM registration tokens) of the mobile app.
@@ -41,6 +46,8 @@ module.exports = {
   MIN_PASSWORD_LENGTH,
   MAX_PASSWORD_LENGTH,
   MAX_FAVORITES,
+  PASSWORD_RESET_TTL_MS,
+  PASSWORD_RESET_COOLDOWN_MS,
   MAX_FEATURED_PER_STORE,
   MAX_ALERTS,
   DEVICE_PLATFORMS,
