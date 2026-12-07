@@ -144,6 +144,9 @@ describe('sanitize utils', () => {
     expect(sanitize.accentInsensitiveRegex('GARCÍA').test('Garcia')).toBe(true);
     expect(sanitize.accentInsensitiveRegex('pena').test('Peña')).toBe(true);
     expect(sanitize.accentInsensitiveRegex('a.b').test('axb')).toBe(false);
+    const exact = sanitize.accentInsensitiveRegex('ficcion', { exact: true });
+    expect(exact.test('Ficción')).toBe(true);
+    expect(exact.test('Ciencia ficción')).toBe(false);
     expect(sanitize.toCleanString('  hi  ')).toBe('hi');
     expect(sanitize.toCleanString('   ')).toBeUndefined();
     expect(sanitize.toCleanString(5)).toBeUndefined();

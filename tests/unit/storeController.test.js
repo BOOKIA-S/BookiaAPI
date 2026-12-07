@@ -29,6 +29,7 @@ it('lists stores sorted by name', async () => {
   const res = mockResponse();
   await controller.listStores(mockRequest(), res);
   expect(query.sort).toHaveBeenCalledWith({ name: 1 });
+  expect(query.collation).toHaveBeenCalledWith({ locale: 'es', strength: 1 });
   expect(res.json).toHaveBeenCalledWith([store]);
 });
 

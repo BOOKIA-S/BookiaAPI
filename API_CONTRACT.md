@@ -28,15 +28,15 @@ Errors: `{ "message": string, "code"?: string }` with the proper HTTP status (se
 - `GET /api/health` -> `{ status: "ok" }`
 - `GET /api/books?q=&isbn=&genre=&publisher=&store_id=&min_price=&max_price=&sort=&page=1&limit=20`
   -> `{ items: [ { ...Book, offers: [ { _id, price, stock, is_available, store: { _id, name } } ], min_price, total_stock } ], total, page, limit }`
-  - `q` searches title, author and ISBN (case-insensitive). `genre` and `publisher` are exact matches.
+  - `q` searches title, author and ISBN, ignoring case and accents (`garcia` finds `García`). `genre` and `publisher` match the whole value, also ignoring case and accents (`ciencia ficcion` finds `Ciencia ficción`).
   - `isbn` is an exact ISBN lookup (for a scanned barcode): dashes and spaces are ignored, the ISBN-10 and ISBN-13 forms of the same book both match, and a malformed ISBN or wrong check digit returns 400 `Invalid isbn`. It can be combined with the other filters.
   - `store_id`, `min_price` and `max_price` filter offers; books without a matching offer are excluded when any of them is given.
-  - `limit` max 100. Items sorted by title, or newest first with `sort=newest` ("Recién llegados"); offers sorted by price.
+  - `limit` max 100. Items sorted by title in Spanish order (accents and case ignored), or newest first with `sort=newest` ("Recién llegados"); offers sorted by price.
 - `GET /api/books/filters` -> `{ genres: string[], publishers: string[] }`
 - `GET /api/books/picks?limit=12` -> `{ items: [ { _id, note, price, stock, is_available, store: { _id, name }, book: Book } ] }`: "Selección del librero". In-stock offers with a `featured_note`, most recently updated first (`limit` max 20).
 - `GET /api/books/top?days=30&limit=10` -> `{ items: [ { ...Book, offers, min_price, total_stock, reserved_count } ], days }`: "Lo más apartado". Books with the most copies reserved in the last `days` days (max 365), cancelled reservations excluded, most reserved first (`limit` max 20). Only counts are exposed, never who reserved.
 - `GET /api/books/:id` -> `{ ...Book, offers: [ { _id, price, stock, is_available, store: Store } ], total_stock }`
-- `GET /api/stores` -> `Store[]` (sorted by name)
+- `GET /api/stores` -> `Store[]` (sorted by name in Spanish order, accents and case ignored)
 - `GET /api/stores/near?lat=&lng=&radius_km=5` -> `[ { ...Store, distance_km } ]`: stores with coordinates within `radius_km` (default 5, max 50) of the point, nearest first; `distance_km` is the straight-line distance rounded to 2 decimals. 400 when `lat`/`lng` are missing or out of range, or `radius_km` is not a positive number. Stores without `lat`/`lng` are never listed.
 - `GET /api/stores/:id` -> `{ ...Store, offers: [ { _id, price, stock, is_available, featured_note, book: { _id, title, author } } ] }`
 

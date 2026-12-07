@@ -3,7 +3,7 @@
 /** Returns a thenable that mimics a Mongoose Query chain resolving to `result`. */
 function mockQuery(result) {
   const query = {};
-  for (const method of ['sort', 'skip', 'limit', 'populate', 'select', 'lean']) {
+  for (const method of ['sort', 'collation', 'skip', 'limit', 'populate', 'select', 'lean']) {
     query[method] = jest.fn(() => query);
   }
   query.then = (resolve, reject) => Promise.resolve(result).then(resolve, reject);

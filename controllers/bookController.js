@@ -13,6 +13,7 @@ const { logAudit } = require('../utils/auditLogger');
 const { isbnStoredPattern, isbnVariants, isValidIsbn, normalizeIsbn } = require('../utils/isbn');
 const {
   accentInsensitiveRegex,
+  SPANISH_COLLATION,
   isValidObjectId,
   pickFields,
   toCleanString,
@@ -50,6 +51,7 @@ function buildOfferFilter(query) {
 
 /**
  * Builds the book-level filter (text search, exact ISBN, genre, publisher) from query params.
+ * Text search, genre and publisher ignore case and accents ("ficcion" finds "Ficción").
  * `isbn` ignores dashes/spaces and also matches the ISBN-10/13 equivalent; 400 when invalid.
  */
 function buildBookFilter(query) {
@@ -66,9 +68,9 @@ function buildBookFilter(query) {
     filter.isbn = { $in: isbnVariants(isbn).map(isbnStoredPattern) };
   }
   const genre = toCleanString(query.genre, 80);
-  if (genre) filter.genre = genre;
+  if (genre) filter.genre = accentInsensitiveRegex(genre, { exact: true });
   const publisher = toCleanString(query.publisher, 120);
-  if (publisher) filter.publisher = publisher;
+  if (publisher) filter.publisher = accentInsensitiveRegex(publisher, { exact: true });
   return filter;
 }
 
@@ -99,6 +101,7 @@ async function listBooks(req, res) {
     Book.countDocuments(bookFilter),
     Book.find(bookFilter)
       .sort(req.query.sort === 'newest' ? { created_at: -1, _id: -1 } : { title: 1 })
+      .collation(SPANISH_COLLATION)
       .skip((page - 1) * limit)
       .limit(limit)
       .lean(),

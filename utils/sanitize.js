@@ -33,16 +33,20 @@ function stripAccents(value) {
 }
 
 /**
- * Case- and accent-insensitive regex that matches `value` literally anywhere in a string.
+ * Case- and accent-insensitive regex that matches `value` literally anywhere in a string,
+ * or the whole string when `exact` is true ("ficcion" matches "Ficción" but not "Ciencia ficción").
  * Accents are stripped first and each base letter becomes a class of its accented forms.
  */
-function accentInsensitiveRegex(value) {
+function accentInsensitiveRegex(value, { exact = false } = {}) {
   const pattern = escapeRegex(stripAccents(value).toLowerCase()).replace(
     ACCENT_LETTERS,
     (letter) => `[${ACCENT_CLASSES[letter]}]`
   );
-  return new RegExp(pattern, 'i');
+  return new RegExp(exact ? `^${pattern}$` : pattern, 'i');
 }
+
+// Spanish collation that ignores case and accents, so "Él" sorts with "El" and not after "Z".
+const SPANISH_COLLATION = Object.freeze({ locale: 'es', strength: 1 });
 
 /** Returns a trimmed, length-capped string, or undefined for non-strings/empty strings. */
 function toCleanString(value, maxLength = 200) {
@@ -95,6 +99,7 @@ module.exports = {
   escapeRegex,
   stripAccents,
   accentInsensitiveRegex,
+  SPANISH_COLLATION,
   toCleanString,
   toNumber,
   toPositiveInt,

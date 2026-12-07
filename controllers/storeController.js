@@ -4,7 +4,7 @@ const Offer = require('../models/Offer');
 const User = require('../models/User');
 const { HttpError } = require('../utils/httpError');
 const { logAudit } = require('../utils/auditLogger');
-const { pickFields, toNumber } = require('../utils/sanitize');
+const { pickFields, SPANISH_COLLATION, toNumber } = require('../utils/sanitize');
 const { distanceKm, isLatitude, isLongitude } = require('../utils/geo');
 const { withAvailability } = require('../utils/offerView');
 const { AUDIT_ACTIONS, AUDIT_ENTITIES, ROLES } = require('../config/constants');
@@ -16,7 +16,7 @@ const UPDATE_OPTIONS = { returnDocument: 'after', runValidators: true };
 
 /** GET /api/stores */
 async function listStores(req, res) {
-  const stores = await Store.find().sort({ name: 1 }).lean();
+  const stores = await Store.find().sort({ name: 1 }).collation(SPANISH_COLLATION).lean();
   res.json(stores);
 }
 
