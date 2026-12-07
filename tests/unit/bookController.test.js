@@ -113,11 +113,25 @@ describe('listBooks', () => {
     expect(offerFilter).toEqual({ store_id: ID_B, price: { $gte: 50, $lte: 100 } });
     const bookFilter = Book.find.mock.calls[0][0];
     expect(bookFilter.$or[0].title.source).toBe('[aáàäâã]\\.b\\(');
-    expect(bookFilter.genre).toBe('Novela');
-    expect(bookFilter.publisher).toBe('RM');
+    expect(bookFilter.genre.test('novela')).toBe(true);
+    expect(bookFilter.genre.test('Novela corta')).toBe(false);
+    expect(bookFilter.publisher.test('rm')).toBe(true);
     expect(bookFilter._id).toEqual({ $in: [ID_A] });
     expect(Offer.find).not.toHaveBeenCalled();
     expect(res.json.mock.calls[0][0]).toEqual({ items: [], total: 0, page: 1, limit: 100 });
+  });
+
+  it('matches genre and publisher ignoring accents and case', async () => {
+    Book.countDocuments.mockResolvedValue(0);
+    Book.find.mockReturnValue(mockQuery([]));
+    await controller.listBooks(
+      mockRequest({ query: { genre: 'ciencia ficcion', publisher: 'ALFAGUARA' } }),
+      mockResponse()
+    );
+    const { genre, publisher } = Book.find.mock.calls[0][0];
+    expect(genre.test('Ciencia ficción')).toBe(true);
+    expect(genre.test('Ciencia ficción juvenil')).toBe(false);
+    expect(publisher.test('Alfaguara')).toBe(true);
   });
 
   it('filters by exact ISBN, matching its ISBN-10/13 equivalent', async () => {
@@ -329,5 +343,6 @@ describe('listBooks sort', () => {
     expect(query.sort).toHaveBeenLastCalledWith({ created_at: -1, _id: -1 });
     await controller.listBooks(mockRequest({ query: { sort: '$where' } }), mockResponse());
     expect(query.sort).toHaveBeenLastCalledWith({ title: 1 });
+    expect(query.collation).toHaveBeenLastCalledWith({ locale: 'es', strength: 1 });
   });
 });
