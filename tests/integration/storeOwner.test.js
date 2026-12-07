@@ -242,7 +242,11 @@ describe('forced password change for a new store owner', () => {
   });
 
   it('PATCH /api/auth/password replaces the password and clears the flag', async () => {
-    const doc = { ...PENDING, password_hash: await bcrypt.hash('inicial123', 4) };
+    const doc = {
+      ...PENDING,
+      password_hash: await bcrypt.hash('inicial123', 4),
+      password_reset_token_hash: 'pending-link',
+    };
     doc.save = jest.fn().mockResolvedValue(doc);
     User.findById.mockReturnValueOnce(mockQuery(PENDING)).mockReturnValueOnce(mockQuery(doc));
     const res = await request(app)
@@ -253,6 +257,7 @@ describe('forced password change for a new store owner', () => {
     expect(res.body.user.must_change_password).toBe(false);
     expect(doc.save).toHaveBeenCalled();
     expect(await bcrypt.compare('nueva-segura', doc.password_hash)).toBe(true);
+    expect(doc.password_reset_token_hash).toBeUndefined();
   });
 
   it('rejects a wrong current password, a short one and reusing the same one', async () => {

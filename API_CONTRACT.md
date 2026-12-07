@@ -56,13 +56,16 @@ The JWT travels only in the cookie `token` (httpOnly, `secure` in production, `s
 - `DELETE /api/auth/me` body `{ password }` -> 204 and clears the session cookie. Lets a **reader** delete their own account (ARCO cancellation right): their active reservations are cancelled first, so the copies go back to stock, then their reservations, stock alerts, push devices and the account itself are deleted. 400 `Password is required` / `Password is incorrect`; 401 without a session; 403 for admin and store owner accounts (an administrator removes those). Shares the login rate limit.
 - `PATCH /api/auth/password` body `{ current_password, new_password (8-200 chars) }` -> `{ user }` with `must_change_password: false`; 400 when a field is missing, the new password is too short, equals the current one, or the current password is incorrect (`"Current password is incorrect"`); 401 without a session. Any signed-in role may use it.
 
+- `POST /api/auth/forgot-password` body `{ email }` -> **202** `{ "message": "If the email is registered, a link to reset the password was sent" }`, the same answer whether or not the email has an account. A known account gets an email with the link `PASSWORD_RESET_URL?token=<64 hex chars>` (default `CLIENT_URL/restablecer-contrasena`). The link works **once** and for **30 minutes**; asking again replaces the previous link, but a new email is not sent within 1 minute of the last one. 400 if the email is malformed. Limited to **5 requests per 15 minutes per IP** (429).
+- `POST /api/auth/reset-password` body `{ token, new_password (8-200 chars) }` -> `{ "message": "Password updated" }`. Sets the new password, clears `must_change_password` and invalidates the link. It does not start a session: the client sends the user to sign in. 400 `Invalid or expired reset link` (malformed, already used, expired or replaced token) or `Password must have at least 8 characters`. Shares the login rate limit. `PATCH /api/auth/password` also invalidates a pending link.
+
 `user` is `{ _id, email, name, role, store_id, must_change_password, created_at }` (`store_id` is `null` unless the role is `store_owner`).
 
 ### Forced password change
 
 Accounts created by an admin through `POST /api/users` start with `must_change_password: true`. While it is `true`, every route that needs a session answers **403** `{ "message": "You must change your password first", "code": "PASSWORD_CHANGE_REQUIRED" }`, except `GET /api/auth/me`, `PATCH /api/auth/password` and `POST /api/auth/logout`. Changing the password sets the flag to `false`. Self-registered readers and the seeded admin start with `false`. The frontend redirects such accounts to `/cambiar-contrasena` before opening the panel.
 
-`register`, `login` and `password` share a rate limit of 20 requests per 15 minutes per IP (429 when exceeded).
+`register`, `login`, `password` and `reset-password` share a rate limit of 20 requests per 15 minutes per IP (429 when exceeded); `forgot-password` has its own limit of 5.
 
 ## Roles
 
@@ -148,7 +151,7 @@ Unknown body fields are ignored. Fields with a leading `$` or containing `.` are
 | 404    | Resource or route not found                                                                                                                                          |
 | 409    | Duplicate (email, offer for the same book and store), deleting a store with owners, not enough copies to reserve, or a reservation status change that is not allowed |
 | 413    | Body larger than 100 KB                                                                                                                                              |
-| 429    | Too many register/login/password attempts                                                                                                                            |
+| 429    | Too many register/login/password/reset attempts                                                                                                                      |
 | 500    | Unexpected error (details are logged, never returned)                                                                                                                |
 
 ## Dev setup

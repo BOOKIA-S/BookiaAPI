@@ -54,17 +54,23 @@ Prueba rápida: `curl http://localhost:4000/api/health` responde `{"status":"ok"
 
 ### Variables de entorno (`.env`)
 
-| Variable                 | Obligatoria    | Default                 | Para qué                                                                                                       |
-| ------------------------ | -------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `MONGODB_URI`            | sí             |                         | Cadena de conexión, p. ej. `mongodb://127.0.0.1:27017/bookia`                                                  |
-| `JWT_SECRET`             | sí             |                         | Firma de los tokens. Genera uno con `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
-| `PORT`                   | no             | `4000`                  | Puerto HTTP                                                                                                    |
-| `NODE_ENV`               | no             | `development`           | En `production` la cookie se marca `secure` (solo HTTPS)                                                       |
-| `JWT_EXPIRES_IN_SECONDS` | no             | `28800` (8 h)           | Duración de la sesión                                                                                          |
-| `CLIENT_URL`             | no             | `http://localhost:5173` | Único origen permitido por CORS                                                                                |
-| `BCRYPT_SALT_ROUNDS`     | no             | `12` (mínimo 10)        | Costo del hash de contraseñas                                                                                  |
-| `ADMIN_EMAIL`            | solo para seed |                         | Correo del administrador que crea `npm run seed`                                                               |
-| `ADMIN_PASSWORD`         | solo para seed |                         | Contraseña de ese administrador                                                                                |
+| Variable                  | Obligatoria    | Default                              | Para qué                                                                                                       |
+| ------------------------- | -------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `MONGODB_URI`             | sí             |                                      | Cadena de conexión, p. ej. `mongodb://127.0.0.1:27017/bookia`                                                  |
+| `JWT_SECRET`              | sí             |                                      | Firma de los tokens. Genera uno con `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
+| `PORT`                    | no             | `4000`                               | Puerto HTTP                                                                                                    |
+| `NODE_ENV`                | no             | `development`                        | En `production` la cookie se marca `secure` (solo HTTPS)                                                       |
+| `JWT_EXPIRES_IN_SECONDS`  | no             | `28800` (8 h)                        | Duración de la sesión                                                                                          |
+| `CLIENT_URL`              | no             | `http://localhost:5173`              | Único origen permitido por CORS                                                                                |
+| `BCRYPT_SALT_ROUNDS`      | no             | `12` (mínimo 10)                     | Costo del hash de contraseñas                                                                                  |
+| `EMAIL_FROM`              | no             | `BOOKIA <contacto.bookia@gmail.com>` | Remitente de los correos de "olvidé mi contraseña"                                                             |
+| `BREVO_API_KEY`           | no             |                                      | Envía los correos por la API HTTP de Brevo (puerto 443; sirve en Render gratis, que bloquea SMTP)              |
+| `SMTP_HOST`               | no             |                                      | Envía por SMTP si no hay `BREVO_API_KEY` (p. ej. `smtp.gmail.com`)                                             |
+| `SMTP_PORT`               | no             | `587`                                | Puerto SMTP (`465` usa TLS directo)                                                                            |
+| `SMTP_USER` / `SMTP_PASS` | no             |                                      | Usuario y contraseña SMTP (en Gmail, una contraseña de aplicación)                                             |
+| `PASSWORD_RESET_URL`      | no             | `CLIENT_URL/restablecer-contrasena`  | Página de la web que abre el enlace del correo                                                                 |
+| `ADMIN_EMAIL`             | solo para seed |                                      | Correo del administrador que crea `npm run seed`                                                               |
+| `ADMIN_PASSWORD`          | solo para seed |                                      | Contraseña de ese administrador                                                                                |
 
 ### Scripts
 

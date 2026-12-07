@@ -31,6 +31,11 @@ const userSchema = new mongoose.Schema(
     },
     // Set when an admin creates the account; the user must pick a new password before anything else.
     must_change_password: { type: Boolean, default: false },
+    // "Olvidé mi contraseña": only the SHA-256 of the emailed token is stored, never the token.
+    // The three fields are removed once the link is used or the password changes.
+    password_reset_token_hash: { type: String, select: false },
+    password_reset_expires_at: { type: Date, select: false },
+    password_reset_requested_at: { type: Date, select: false },
     favorite_book_ids: {
       type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Book' }],
       default: [],
@@ -40,5 +45,6 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.index({ store_id: 1 });
+userSchema.index({ password_reset_token_hash: 1 }, { sparse: true });
 
 module.exports = mongoose.model('User', userSchema);

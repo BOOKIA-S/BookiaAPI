@@ -183,6 +183,10 @@ async function changePassword(req, res) {
 
   user.password_hash = await bcrypt.hash(newPassword, BCRYPT_SALT_ROUNDS);
   user.must_change_password = false;
+  // A pending "olvidé mi contraseña" link must not outlive the password it was meant to replace.
+  user.password_reset_token_hash = undefined;
+  user.password_reset_expires_at = undefined;
+  user.password_reset_requested_at = undefined;
   await user.save();
   res.json({ user: toPublicUser(user) });
 }
