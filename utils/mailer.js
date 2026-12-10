@@ -1,10 +1,13 @@
 // Outgoing email (Facade). The transport is picked from the environment, first match wins:
-//   1. BREVO_API_KEY -> Brevo HTTP API (port 443; works on hosts that block SMTP, like Render free)
-//   2. SMTP_HOST     -> any SMTP server through nodemailer (Gmail, Brevo SMTP, Hostinger...)
-//   3. nothing       -> no email is sent. Outside production the message is printed to the
+//   1. MAILJET_API_KEY + MAILJET_SECRET_KEY -> Mailjet HTTP API (port 443)
+//   2. BREVO_API_KEY -> Brevo HTTP API (port 443)
+//      Both HTTP APIs work on hosts that block SMTP ports, like Render free.
+//   3. SMTP_HOST     -> any SMTP server through nodemailer (Gmail, Brevo SMTP, Hostinger...)
+//   4. nothing       -> no email is sent. Outside production the message is printed to the
 //                       console, so a developer can open the link; in production only a warning.
 // A failed send never reaches the client: callers log it and answer as usual.
 const DEFAULT_FROM = 'BOOKIA <contacto.bookia@gmail.com>';
+const MAILJET_URL = 'https://api.mailjet.com/v3.1/send';
 const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
 const SMTP_SECURE_PORT = 465;
 const SEND_TIMEOUT_MS = 10000;
@@ -18,8 +21,9 @@ function parseAddress(value) {
   return { name: undefined, email: value.trim() };
 }
 
-/** Which transport the current environment selects: 'brevo', 'smtp' or 'console'. */
+/** Which transport the current environment selects: 'mailjet', 'brevo', 'smtp' or 'console'. */
 function getTransportName(env = process.env) {
+  if (env.MAILJET_API_KEY && env.MAILJET_SECRET_KEY) return 'mailjet';
   if (env.BREVO_API_KEY) return 'brevo';
   if (env.SMTP_HOST) return 'smtp';
   return 'console';
@@ -27,6 +31,33 @@ function getTransportName(env = process.env) {
 
 function fromAddress(env = process.env) {
   return env.EMAIL_FROM || DEFAULT_FROM;
+}
+
+async function sendWithMailjet(message, env) {
+  const sender = parseAddress(fromAddress(env));
+  const credentials = Buffer.from(`${env.MAILJET_API_KEY}:${env.MAILJET_SECRET_KEY}`);
+  const response = await fetch(MAILJET_URL, {
+    method: 'POST',
+    headers: {
+      authorization: `Basic ${credentials.toString('base64')}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      Messages: [
+        {
+          From: { Email: sender.email, Name: sender.name },
+          To: [{ Email: message.to }],
+          Subject: message.subject,
+          TextPart: message.text,
+          HTMLPart: message.html,
+        },
+      ],
+    }),
+    signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+  });
+  if (!response.ok) {
+    throw new Error(`Mailjet answered ${response.status}`);
+  }
 }
 
 async function sendWithBrevo(message, env) {
@@ -69,13 +100,15 @@ function getSmtpTransport(env) {
  */
 async function sendMail(message, env = process.env) {
   const transport = getTransportName(env);
-  if (transport === 'brevo') {
+  if (transport === 'mailjet') {
+    await sendWithMailjet(message, env);
+  } else if (transport === 'brevo') {
     await sendWithBrevo(message, env);
   } else if (transport === 'smtp') {
     await getSmtpTransport(env).sendMail({ from: fromAddress(env), ...message });
   } else if (env.NODE_ENV === 'production') {
     console.warn(
-      `Email is not configured (BREVO_API_KEY or SMTP_HOST); "${message.subject}" not sent`
+      `Email is not configured (MAILJET_*, BREVO_API_KEY or SMTP_HOST); "${message.subject}" not sent`
     );
   } else {
     console.log(

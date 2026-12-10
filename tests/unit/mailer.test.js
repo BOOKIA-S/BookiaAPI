@@ -11,7 +11,12 @@ beforeEach(() => {
 });
 
 describe('getTransportName', () => {
-  it('prefers Brevo, then SMTP, then the console', () => {
+  it('prefers Mailjet, then Brevo, then SMTP, then the console', () => {
+    const mailjet = { MAILJET_API_KEY: 'k', MAILJET_SECRET_KEY: 's' };
+    expect(mailer.getTransportName({ ...mailjet, BREVO_API_KEY: 'k', SMTP_HOST: 'h' })).toBe(
+      'mailjet'
+    );
+    expect(mailer.getTransportName({ MAILJET_API_KEY: 'k', BREVO_API_KEY: 'k' })).toBe('brevo');
     expect(mailer.getTransportName({ BREVO_API_KEY: 'k', SMTP_HOST: 'h' })).toBe('brevo');
     expect(mailer.getTransportName({ SMTP_HOST: 'h' })).toBe('smtp');
     expect(mailer.getTransportName({})).toBe('console');
@@ -72,6 +77,40 @@ describe('sendMail', () => {
     mailer.resetMailer();
     await mailer.sendMail(message, { SMTP_HOST: 'h', SMTP_PORT: '2525', SMTP_SECURE: 'true' });
     expect(nodemailer.createTransport.mock.calls[1][0]).toMatchObject({ secure: true });
+  });
+
+  describe('Mailjet', () => {
+    const realFetch = global.fetch;
+    const env = { MAILJET_API_KEY: 'pub', MAILJET_SECRET_KEY: 'priv', BREVO_API_KEY: 'unused' };
+    afterEach(() => {
+      global.fetch = realFetch;
+    });
+
+    it('posts the message to the Mailjet API with Basic auth and the sender', async () => {
+      global.fetch = jest.fn().mockResolvedValue({ ok: true });
+      await expect(mailer.sendMail(message, env)).resolves.toBe('mailjet');
+      const [url, options] = global.fetch.mock.calls[0];
+      expect(url).toBe('https://api.mailjet.com/v3.1/send');
+      expect(options.headers.authorization).toBe(
+        `Basic ${Buffer.from('pub:priv').toString('base64')}`
+      );
+      expect(JSON.parse(options.body)).toEqual({
+        Messages: [
+          {
+            From: { Email: 'contacto.bookia@gmail.com', Name: 'BOOKIA' },
+            To: [{ Email: 'lector@test.dev' }],
+            Subject: 'Asunto',
+            TextPart: 'Hola',
+            HTMLPart: '<p>Hola</p>',
+          },
+        ],
+      });
+    });
+
+    it('rejects when Mailjet answers with an error', async () => {
+      global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 401 });
+      await expect(mailer.sendMail(message, env)).rejects.toThrow('Mailjet answered 401');
+    });
   });
 
   describe('Brevo', () => {

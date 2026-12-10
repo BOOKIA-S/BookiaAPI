@@ -64,8 +64,10 @@ Prueba rápida: `curl http://localhost:4000/api/health` responde `{"status":"ok"
 | `CLIENT_URL`              | no             | `http://localhost:5173`              | Único origen permitido por CORS                                                                                |
 | `BCRYPT_SALT_ROUNDS`      | no             | `12` (mínimo 10)                     | Costo del hash de contraseñas                                                                                  |
 | `EMAIL_FROM`              | no             | `BOOKIA <contacto.bookia@gmail.com>` | Remitente de los correos de "olvidé mi contraseña"                                                             |
-| `BREVO_API_KEY`           | no             |                                      | Envía los correos por la API HTTP de Brevo (puerto 443; sirve en Render gratis, que bloquea SMTP)              |
-| `SMTP_HOST`               | no             |                                      | Envía por SMTP si no hay `BREVO_API_KEY` (p. ej. `smtp.gmail.com`)                                             |
+| `MAILJET_API_KEY`         | no             |                                      | Con `MAILJET_SECRET_KEY`, envía los correos por la API HTTP de Mailjet (puerto 443; sirve en Render gratis)    |
+| `MAILJET_SECRET_KEY`      | no             |                                      | Clave secreta de Mailjet; el correo de `EMAIL_FROM` debe estar verificado como remitente en Mailjet            |
+| `BREVO_API_KEY`           | no             |                                      | Envía por la API HTTP de Brevo si no hay claves de Mailjet (puerto 443; también sirve en Render gratis)        |
+| `SMTP_HOST`               | no             |                                      | Envía por SMTP si no hay Mailjet ni Brevo (p. ej. `smtp.gmail.com`)                                            |
 | `SMTP_PORT`               | no             | `587`                                | Puerto SMTP (`465` usa TLS directo)                                                                            |
 | `SMTP_USER` / `SMTP_PASS` | no             |                                      | Usuario y contraseña SMTP (en Gmail, una contraseña de aplicación)                                             |
 | `PASSWORD_RESET_URL`      | no             | `CLIENT_URL/restablecer-contrasena`  | Página de la web que abre el enlace del correo                                                                 |
